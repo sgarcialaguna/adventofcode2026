@@ -22,7 +22,7 @@ if __name__ == "__main__":
     main()
 
 
-def test_blah():
+def test_calculate_distance():
     waypoints = "roygbv" * 100
 
     assert calculate_distance(waypoints, "obbvb") == 16
