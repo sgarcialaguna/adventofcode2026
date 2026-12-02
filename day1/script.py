@@ -1,11 +1,14 @@
 import operator
+import os.path
 from collections import Counter
 from functools import reduce
+
+dirname = os.path.abspath(os.path.dirname(__file__))
 
 
 def main():
     ids: list[int] = []
-    with open("ids.txt", "r", encoding="utf8") as f:
+    with open(os.path.join(dirname, "ids.txt"), "r", encoding="utf8") as f:
         ids = [int(id.strip()) for id in f]
     counter = Counter(ids)
 
