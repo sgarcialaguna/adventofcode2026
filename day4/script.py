@@ -15,8 +15,10 @@ def shortest_sequence(barcode: str) -> int:
     for i in range(len(unique_letters), len(barcode)):
         for cand in get_all_candidates(barcode[:i], unique_letters):
             if sequence_matches_barcode(cand, barcode):
+                print(cand, barcode)
                 return i
 
+    print(barcode)
     return len(barcode)
 
 
@@ -35,7 +37,7 @@ def get_all_candidates(sequence: str, unique_letters: set[str]) -> list[str]:
     for p in itertools.product(unique_letters, repeat=number_of_wildcards):
         new_candidate = sequence
         for l in p:
-            new_candidate = new_candidate.replace("?", l)
+            new_candidate = new_candidate.replace("?", l, count=1)
         candidates.append(new_candidate)
     return candidates
 
@@ -43,7 +45,7 @@ def get_all_candidates(sequence: str, unique_letters: set[str]) -> list[str]:
 def main():
     dirname = os.path.abspath(os.path.dirname(__file__))
     with open(os.path.join(dirname, "barcodes.txt"), "r") as f:
-        result = sum([len(shortest_sequence(line.strip())) for line in f])
+        result = sum([shortest_sequence(line.strip()) for line in f])
         print(result)
 
 
@@ -53,7 +55,11 @@ if __name__ == "__main__":
 
 @pytest.mark.parametrize(
     "sequence, unique_letters, expected",
-    [("rgb", {"r", "g", "b"}, ["rgb"]), ("?r", {"r", "v"}, ["rr", "vr"])],
+    [
+        ("rgb", {"r", "g", "b"}, ["rgb"]),
+        ("?r", {"r", "v"}, ["rr", "vr"]),
+        ("??gr", {"g", "r"}, ["gg", "rr", "gr", "rg"]),
+    ],
 )
 def test_get_all_candidates(sequence, unique_letters, expected):
     assert get_all_candidates(sequence, unique_letters).sort() == expected.sort()
@@ -69,6 +75,7 @@ def test_get_all_candidates(sequence, unique_letters, expected):
             "o??v???y",
         ),
         ("bvbg", "??bg?v??"),
+        ("gr", "??gr"),
     ],
 )
 def test_sequence_matches_barcode(sequence, barcode):
@@ -84,6 +91,7 @@ def test_sequence_matches_barcode(sequence, barcode):
         ("??bg?v??", len("bvbg")),
         ("??b?????", len("b")),
         ("???", len("r")),
+        ("??gr", len("gr")),
     ],
 )
 def test_shortest_sequence(barcode: str, expected: int):
