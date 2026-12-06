@@ -58,11 +58,11 @@ if __name__ == "__main__":
     [
         ("rgb", {"r", "g", "b"}, ["rgb"]),
         ("?r", {"r", "v"}, ["rr", "vr"]),
-        ("??gr", {"g", "r"}, ["gg", "rr", "gr", "rg"]),
+        ("??", {"g", "r"}, ["gg", "rr", "gr", "rg"]),
     ],
 )
 def test_get_all_candidates(sequence, unique_letters, expected):
-    assert get_all_candidates(sequence, unique_letters).sort() == expected.sort()
+    assert set(get_all_candidates(sequence, unique_letters)) == set(expected)
 
 
 @pytest.mark.parametrize(
