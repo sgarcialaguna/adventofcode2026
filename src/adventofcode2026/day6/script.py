@@ -1,37 +1,23 @@
 import os.path
-from collections import defaultdict
+
+import networkx as nx
 
 
-def find_center(instructions: list[str]):
-    edges: dict[str, set[str]] = defaultdict(set)
+def construct_graph(instructions: list[str]):
+    G = nx.Graph()
     for row in instructions:
         l, r = row.split("-")
         for x in r.split(","):
-            edges[l].add(x)
-            edges[x].add(l)
-    while len(edges) > 1:
-        edges = peel_layer(edges)
-    return int(next(iter(edges)))
-
-
-def peel_layer(edges: dict[str, set[str]]):
-    to_delete: set[str] = set()
-    for n, value in edges.items():
-        if len(value) < 4:
-            to_delete.add(n)
-    for n in to_delete:
-        del edges[n]
-    for n, value in edges.items():
-        edges[n] = value - to_delete
-    return edges
+            G.add_edge(l, x)
+    return G
 
 
 def main():
     dirname = os.path.abspath(os.path.dirname(__file__))
     with open(os.path.join(dirname, "input.txt"), "r") as f:
         lines = [line.strip() for line in f]
-        result = find_center(lines)
-        print(result)
+        G = construct_graph(lines)
+        print(nx.center(G))
 
 
 if __name__ == "__main__":
