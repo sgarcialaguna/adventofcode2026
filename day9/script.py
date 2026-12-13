@@ -41,12 +41,13 @@ def reconstruct_board_iteration(board: str):
             if rows[row][col] != ".":
                 continue
 
+            all_candidates = {"L", "F", "J", "7", "-", "|"}
             candidates = {"L", "F", "J", "7", "-", "|"}
-            junctions = {"L", "F", "J", "7"}
-            connect_left = ["J", "7", "-", "."]
-            connect_right = ["L", "F", "-", "."]
-            connect_up = ["L", "J", "|", "."]
-            connect_down = ["F", "7", "|", "."]
+            # junctions = {"L", "F", "J", "7"}
+            connect_left = {"J", "7", "-", "."}
+            connect_right = {"L", "F", "-", "."}
+            connect_up = {"L", "J", "|", "."}
+            connect_down = {"F", "7", "|", "."}
 
             left, right, up, down = (
                 get_left_neighbor(rows, row, col),
@@ -55,45 +56,35 @@ def reconstruct_board_iteration(board: str):
                 get_lower_neighbor(rows, row, col),
             )
 
-            # Straight line must connect two mirroing junctions
-            if (
-                left in junctions
-                and right in junctions
-                and left in connect_right
-                and right in connect_left
-            ):
-                rows[row][col] = "-"
-                continue
-
-            if (
-                up in junctions
-                and down in junctions
-                and up in connect_down
-                and down in connect_up
-            ):
-                rows[row][col] = "|"
-                continue
-
             if left not in connect_right:
+                # If left does not connect to the right, we can't connect left
                 for c in connect_left:
+                    candidates.discard(c)
+            elif left != ".":
+                # If left *does* connect right, we must connect left
+                for c in all_candidates - connect_left:
                     candidates.discard(c)
 
             if right not in connect_left:
                 for c in connect_right:
                     candidates.discard(c)
+            elif right != ".":
+                for c in all_candidates - connect_right:
+                    candidates.discard(c)
 
             if down not in connect_up:
                 for c in connect_down:
+                    candidates.discard(c)
+            elif down != ".":
+                for c in all_candidates - connect_down:
                     candidates.discard(c)
 
             if up not in connect_down:
                 for c in connect_up:
                     candidates.discard(c)
-
-            # No T-junctions
-            for i in (left, down, right, up):
-                if i in junctions:
-                    candidates.discard(i)
+            elif up != ".":
+                for c in all_candidates - connect_up:
+                    candidates.discard(c)
 
             if len(candidates) == 1:
                 rows[row][col] = candidates.pop()
