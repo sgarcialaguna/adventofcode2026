@@ -1,3 +1,6 @@
+import pytest
+
+
 def reconstruct_board(board: str):
 
     last_iteration = board[::]
@@ -13,31 +16,19 @@ def reconstruct_board(board: str):
 
 
 def get_left_neighbor(rows: list[str][str], row: int, col: int):
-    try:
-        return rows[row][col - 1]
-    except IndexError:
-        return None
+    return rows[row][col - 1] if col > 0 else None
 
 
 def get_right_neighbor(rows: list[str][str], row: int, col: int):
-    try:
-        return rows[row][col + 1]
-    except IndexError:
-        return None
+    return rows[row][col + 1] if col < len(rows[0]) - 1 else None
 
 
 def get_upper_neighbor(rows: list[str][str], row: int, col: int):
-    try:
-        return rows[row - 1][col]
-    except IndexError:
-        return None
+    return rows[row - 1][col] if row > 0 else None
 
 
 def get_lower_neighbor(rows: list[str][str], row: int, col: int):
-    try:
-        return rows[row + 1][col]
-    except IndexError:
-        return None
+    return rows[row + 1][col] if row < len(rows) - 1 else None
 
 
 def reconstruct_board_iteration(board: str):
@@ -50,101 +41,59 @@ def reconstruct_board_iteration(board: str):
             if rows[row][col] != ".":
                 continue
 
-            # '-' goes between F/L and 7/J
+            candidates = {"L", "F", "J", "7", "-", "|"}
+            junctions = {"L", "F", "J", "7"}
+            connect_left = ["J", "7", "-", "."]
+            connect_right = ["L", "F", "-", "."]
+            connect_up = ["L", "J", "|", "."]
+            connect_down = ["F", "7", "|", "."]
+
+            left, right, up, down = (
+                get_left_neighbor(rows, row, col),
+                get_right_neighbor(rows, row, col),
+                get_upper_neighbor(rows, row, col),
+                get_lower_neighbor(rows, row, col),
+            )
+
+            # Straight line must connect two mirroing junctions
             if (
-                col > 0
-                and col < ncols - 1
-                and rows[row][col - 1] in ["F", "L"]
-                and rows[row][col + 1] in ["7", "J"]
+                left in junctions
+                and right in junctions
+                and left in connect_right
+                and right in connect_left
             ):
                 rows[row][col] = "-"
                 continue
 
-            # '|' goes between F/7 and L/J
             if (
-                row > 0
-                and row < nrows - 1
-                and rows[row - 1][col] in ["F", "7"]
-                and rows[row + 1][col] in ["L", "J"]
+                up in junctions
+                and down in junctions
+                and up in connect_down
+                and down in connect_up
             ):
-                rows[row][col] = "-"
+                rows[row][col] = "|"
                 continue
 
-            # Corners are easy
-            if row == 0 and col == 0:
-                rows[row][col] = "F"
-                continue
-            if row == 0 and col == ncols - 1:
-                rows[row][col] = "7"
-                continue
-            if row == nrows - 1 and col == 0:
-                rows[row][col] = "L"
-                continue
-            if row == nrows - 1 and col == ncols - 1:
-                rows[row][col] = "J"
-                continue
+            if left not in connect_right:
+                for c in connect_left:
+                    candidates.discard(c)
 
-            candidates = {"-", "|", "F", "7", "L", "J"}
+            if right not in connect_left:
+                for c in connect_right:
+                    candidates.discard(c)
+
+            if down not in connect_up:
+                for c in connect_down:
+                    candidates.discard(c)
+
+            if up not in connect_down:
+                for c in connect_up:
+                    candidates.discard(c)
 
             # No T-junctions
-            junctions = ["L", "F", "J", "7"]
-            if col > 0 and rows[row][col - 1] in junctions:
-                candidates.discard(rows[row][col - 1])
-
-            if col < ncols - 1 and rows[row][col + 1] in junctions:
-                candidates.discard(rows[row][col + 1])
-
-            if row > 0 and rows[row - 1][col] in junctions:
-                candidates.discard(rows[row - 1][col])
-
-            if row < nrows - 1 and rows[row + 1][col] in junctions:
-                candidates.discard(rows[row + 1][col])
-
-            # - and | can't connect within a row
-            if col > 0 and rows[row][col - 1] == "-":
-                candidates.discard("|")
-
-            if col < ncols - 1 and rows[row][col + 1] == "-":
-                candidates.discard("|")
-
-            # - and | can't connect within a column
-            if row > 0 and rows[row - 1][col] == "|":
-                candidates.discard("-")
-
-            if row < ncols - 1 and rows[row + 1][col] == "|":
-                candidates.discard("-")
-
-            # First row, cannot connect up
-            # Spot above is damaged, cannot connect up
-            # No T-junction
-            if row == 0 or rows[row - 1][col] in ["#", "-", "L", "J"]:
-                candidates.discard("|")
-                candidates.discard("L")
-                candidates.discard("J")
-
-            # Last row, cannot connect down
-            # Spot below is damaged, cannot connect down
-            # No T-junction
-            if row == nrows - 1 or rows[row + 1][col] in ["#", "-", "F", "7"]:
-                candidates.discard("|")
-                candidates.discard("F")
-                candidates.discard("7")
-
-            # First col, cannot connect left
-            # Spot left is damaged,  cannot connect left
-            # No T-junction
-            if col == 0 or rows[row][col - 1] in ["#", "|", "J", "7"]:
-                candidates.discard("-")
-                candidates.discard("J")
-                candidates.discard("7")
-
-            # Last col, cannot connect right
-            # Spot right is damaged, cannot connect right
-            # No T-junction
-            if col == ncols - 1 or rows[row][col + 1] in ["#", "|", "F", "L"]:
-                candidates.discard("-")
-                candidates.discard("F")
-                candidates.discard("L")
+            for i in (left, down, right, up):
+                if i in junctions:
+                    candidates.discard(i)
 
             if len(candidates) == 1:
                 rows[row][col] = candidates.pop()
@@ -152,23 +101,25 @@ def reconstruct_board_iteration(board: str):
     return "\n".join(["".join(row) for row in rows])
 
 
-def test_reconstruct_board():
-    #     assert (
-    #         (reconstruct_board("""...#..
-    # ......
-    # F...F.
-    # L..7..
-    # ......
-    # ...#.."""))
-    #         == """F-7#F7
-    # L.....
-    # F..JF.
-    # L..7..
-    # F.....
-    # L-J#LJ"""
-    #     )
-    assert (
-        reconstruct_board("""..........
+@pytest.mark.parametrize(
+    "input, expected",
+    [
+        (
+            """...#..
+......
+F...F.
+L..7..
+......
+...#..""",
+            """F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ""",
+        ),
+        (
+            """..........
 .|.F..|...
 ..|....-..
 ...L.F-..J
@@ -177,8 +128,8 @@ L...#...-.
 ..7#L..|..
 |.........
 ..||..-.-.
-..........""")
-        == """F7F-.....7
+..........""",
+            """F7F-.....7
 |||F..|L..
 ..||FJL-..
 ...LJF-..J
@@ -187,5 +138,9 @@ F..JF-.F7|
 |F7#L..|||
 |||F...JLJ
 ||||..---7
-LJLJL----J"""
-    )
+LJLJL----J""",
+        ),
+    ],
+)
+def test_reconstruct_board(input: str, expected: str):
+    assert (reconstruct_board(input)) == expected
