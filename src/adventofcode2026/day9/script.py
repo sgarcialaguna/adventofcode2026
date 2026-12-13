@@ -186,3 +186,18 @@ LJLJL----J""",
 )
 def test_compute_cost(input: str, expected: int):
     assert (compute_cost(input)) == expected
+
+
+import os.path
+
+
+def main():
+    dirname = os.path.abspath(os.path.dirname(__file__))
+    with open(os.path.join(dirname, "input.txt"), "r") as f:
+        lines = [line.strip() for line in f]
+        board = reconstruct_board("\n".join(lines))
+        print(compute_cost(board))
+
+
+if __name__ == "__main__":
+    main()
