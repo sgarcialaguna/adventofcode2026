@@ -92,6 +92,20 @@ def reconstruct_board_iteration(board: str):
     return "\n".join(["".join(row) for row in rows])
 
 
+def compute_cost(board: str):
+    rows = [list(row.strip()) for row in board.splitlines()]
+    lookup = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
+    cost = 0
+    for row in range(len(rows)):
+        for col in range(len(rows[0])):
+            if rows[row][col] in [".", "#"]:
+                continue
+            base_cost = lookup[rows[row][col]]
+            position_factor = 1000 * col + row + 1
+            cost += base_cost * position_factor
+    return cost
+
+
 @pytest.mark.parametrize(
     "input, expected",
     [
@@ -135,3 +149,40 @@ LJLJL----J""",
 )
 def test_reconstruct_board(input: str, expected: str):
     assert (reconstruct_board(input)) == expected
+
+
+@pytest.mark.parametrize(
+    "input, expected",
+    [
+        (
+            """F-7
+|#|
+L-J""",
+            50104,
+        ),
+        (
+            """F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ""",
+            290521,
+        ),
+        (
+            """F7F-.....7
+|||F..|L..
+..||FJL-..
+...LJF-..J
+L..7#L..-7
+F..JF-.F7|
+|F7#L..|||
+|||F...JLJ
+||||..---7
+LJLJL----J""",
+            1853455,
+        ),
+    ],
+)
+def test_compute_cost(input: str, expected: int):
+    assert (compute_cost(input)) == expected
