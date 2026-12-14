@@ -4,11 +4,11 @@ import networkx as nx
 import pytest
 
 
-def get_right_neighbor(rows: list[str][str], row: int, col: int):
+def get_right_neighbor(rows: list[list[str]], row: int, col: int):
     return rows[row][col + 1] if col < len(rows[0]) - 1 else None
 
 
-def get_lower_neighbor(rows: list[str][str], row: int, col: int):
+def get_lower_neighbor(rows: list[list[str]], row: int, col: int):
     return rows[row + 1][col] if row < len(rows) - 1 else None
 
 
